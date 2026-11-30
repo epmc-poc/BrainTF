@@ -40,7 +40,7 @@ jobs:
             --json headRefName,headRefOid \
             --jq '"branch=\(.headRefName)\nsha=\(.headRefOid)"' >> "$GITHUB_OUTPUT"
           
-          echo "$GITHUB_OUTPUT"
+          echo $GITHUB_OUTPUT
 
 #      - name: Checkout exact PR commit
 #        uses: actions/checkout@v6
