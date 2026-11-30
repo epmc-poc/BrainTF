@@ -1,0 +1,67 @@
+name: Test runner
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - EPMCACMAWS-395-test-runner
+
+permissions: {}
+
+jobs:
+  test-runner:
+    if: github.repository_owner == 'epmc-poc'
+    runs-on: [self-hosted, linux, x64, epmc-aws]
+    timeout-minutes: 15
+    steps:
+      - name: Host
+        run: |
+          echo "Runner $RUNNER_NAME ($RUNNER_OS/$RUNNER_ARCH) as $(id -un)"
+          . /etc/os-release && echo "$PRETTY_NAME, $(uname -m)"
+          free -h
+          swapon --show
+          df -h /
+
+      - name: User data finished
+        run: cloud-init status --long
+
+      - name: Job user has no general sudo
+        run: |
+          id
+          if sudo -n true 2>/dev/null; then
+            echo "::error::$(id -un) has general sudo"
+            exit 1
+          fi
+          id -nG | grep -qw docker
+
+      - name: Packages
+        run: |
+          zip -v | head -n 2
+          python --version
+          pip --version
+          python -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/python" --version
+
+      - name: pip config
+        run: |
+          pip config list
+          pip config list | grep -qF "install.break-system-packages='true'"
+
+      - name: pip install outside a venv
+        run: pip install --user --dry-run --quiet requests
+
+      - name: Tools
+        run: |
+          git --version
+          unzip -v | head -n 1
+          jq --version
+          aws --version
+          docker version --format 'Docker server {{.Server.Version}}'
+
+      - name: Lambda layer build
+        run: |
+          dir="$RUNNER_TEMP/layer"
+          mkdir -p "$dir"
+          echo pydantic-core >"$dir/requirements.txt"
+          docker run --rm -v "$dir:/var/task" -w /var/task public.ecr.aws/sam/build-python3.11:latest-x86_64 \
+            /bin/sh -c "pip install --no-cache-dir -q -r requirements.txt -t python"
+          find "$dir/python" -name '*.so' | grep 'cpython-311-x86_64-linux-gnu'
