@@ -32,6 +32,8 @@ jobs:
           GH_TOKEN: ${{ secrets.JOB_TOKEN }}
           PR_NUMBER: ${{ inputs.pr_number || github.event.issue.number }}
         run: |
+          
+          echo "---------------->>>>>"
           echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
           gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
@@ -40,11 +42,11 @@ jobs:
           
           echo "$GITHUB_OUTPUT"
 
-      - name: Checkout exact PR commit
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ steps.pr.outputs.sha }}
-          token: ${{ secrets.JOB_TOKEN }}
+#      - name: Checkout exact PR commit
+#        uses: actions/checkout@v6
+#        with:
+#          ref: ${{ steps.pr.outputs.sha }}
+#          token: ${{ secrets.JOB_TOKEN }}
 
 #      - name: Find matching CI configuration artifact
 #        id: artifact
