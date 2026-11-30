@@ -33,14 +33,13 @@ jobs:
           PR_NUMBER: ${{ inputs.pr_number || github.event.issue.number }}
         run: |
           
-          echo ">>>---------------->>>>>"
           echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
           gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
             --json headRefName,headRefOid \
             --jq '"branch=\(.headRefName)\nsha=\(.headRefOid)"' >> "$GITHUB_OUTPUT"
           
-          echo $GITHUB_OUTPUT
+          cat "$GITHUB_OUTPUT"
 
 #      - name: Checkout exact PR commit
 #        uses: actions/checkout@v6
