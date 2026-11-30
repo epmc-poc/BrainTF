@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       pr_number:
-        description: 'PR number to format (test mode)'
+        description: 'PR number'
         required: true
         type: number
 
@@ -41,11 +41,11 @@ jobs:
           
           cat "$GITHUB_OUTPUT"
 
-#      - name: Checkout exact PR commit
-#        uses: actions/checkout@v6
-#        with:
-#          ref: ${{ steps.pr.outputs.sha }}
-#          token: ${{ secrets.JOB_TOKEN }}
+      - name: Checkout exact PR commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.pr.outputs.sha }}
+          token: ${{ secrets.JOB_TOKEN }}
 
 #      - name: Find matching CI configuration artifact
 #        id: artifact
