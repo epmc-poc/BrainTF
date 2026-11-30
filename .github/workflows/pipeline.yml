@@ -4,6 +4,7 @@ on:
   pull_request: # Trigger pipeline on pull requests
     branches:
       - main
+      - main-main
   push:
     branches:
       - main
