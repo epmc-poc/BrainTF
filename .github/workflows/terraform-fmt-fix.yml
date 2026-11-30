@@ -47,19 +47,21 @@ jobs:
           ref: ${{ steps.pr.outputs.sha }}
           token: ${{ secrets.JOB_TOKEN }}
 
-#      - name: Find matching CI configuration artifact
-#        id: artifact
-#        env:
-#          GH_TOKEN: ${{ github.token }}
-#          PR_NUMBER: ${{ steps.pr.outputs.number }}
-#          PR_SHA: ${{ steps.pr.outputs.sha }}
-#        run: |
-#          artifact_name="terraform-work-dirs-${PR_NUMBER}-${PR_SHA}"
-#          # Search by PR number and source SHA, never select another revision's config.
-#          # Keep API failures visible (process substitution would hide them).
-#          run_ids="$(gh api --paginate \
-#            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$artifact_name&per_page=100" \
-#            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' | sort -rn -u)"
+      - name: Find matching CI configuration artifact
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PR_SHA: ${{ steps.pr.outputs.sha }}
+        run: |
+          artifact_name="terraform-work-dirs-${PR_NUMBER}-${PR_SHA}"
+          # Search by PR number and source SHA, never select another revision's config.
+          # Keep API failures visible (process substitution would hide them).
+          run_ids="$(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$artifact_name&per_page=100" \
+            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' | sort -rn -u)"
+          
+          cat $run_ids
 #
 #          while IFS= read -r run_id; do
 #            [[ -n "$run_id" ]] || continue
