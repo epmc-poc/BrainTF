@@ -102,3 +102,22 @@ DynamoDB item-level calls are data events, so they do not appear in CloudTrail E
 After deploying, invoke each Lambda once (a failing pipeline and a bot comment) and check that new streams and events appear in both log groups.
 Missing logs plus no `AccessDenied` visible in the function means the permission is wrong: check the Lambda console Monitor tab and CloudTrail
 (`logs.amazonaws.com`, `errorCode`).
+
+## EC2 network interfaces (Lambdas attached to a VPC)
+
+| Action | Resource | Used for | Used by | Status |
+|---|---|---|---|---|
+| `ec2:CreateNetworkInterface` | `*` | Lambda creates ENIs in the private subnets (`private_subnet_ids`, `security_groups`) | Both Lambdas | **Confirmed** (both have `vpc_subnet_ids`) |
+| `ec2:DescribeNetworkInterfaces` | `*` | Lambda checks existing ENIs | Both Lambdas | **Confirmed** |
+| `ec2:DeleteNetworkInterface` | `*` | Lambda removes ENIs it no longer needs | Both Lambdas | **Confirmed** |
+
+- `Resource: "*"` is required: the ENI is created by the Lambda service when the function is deployed, and `Describe*` does not support resource-level scoping.
+- Removed: `ec2:DescribeSubnets`, `ec2:DescribeSecurityGroups`, `ec2:DescribeVpcs` and `ec2:GetSecurityGroupsForVpc`. They are not part of
+  the AWS managed `AWSLambdaENIManagementAccess` policy (the documented ENI baseline for Lambda), and the Python code does not call EC2.
+  **Assumed:** the removal does not affect the function create/update or the invocation. Verify in a dev account (see below).
+- Not added: `AssignPrivateIpAddresses` and `UnassignPrivateIpAddresses`, which are in the managed ENI policy. The policy did not have them
+  before and the current setup does not need them (**assumed**); add them if a deploy reports a permission error.
+
+### How to verify
+Deploy to a dev account (this is the place where the Lambda ENI is created or updated) and run a failing pipeline and `/list`. If the function can't be
+created or updated, the deploy error names the missing `ec2:` action; CloudTrail (`ec2.amazonaws.com`) shows `errorCode` for the role.
