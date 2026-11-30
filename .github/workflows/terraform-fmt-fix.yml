@@ -61,11 +61,10 @@ jobs:
             "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$artifact_name&per_page=100" \
             --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' | sort -rn -u)"
           
-          gh api --paginate \
-            "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$artifact_name&per_page=100" \
-            --jq '.artifacts[] | select(.expired == false) | .workflow_run.id' | sort -rn -u
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$artifact_name&per_page=100"
           
           cat "$artifact_name"
+          echo "------>"
           cat "$run_ids"
 #
 #          while IFS= read -r run_id; do
