@@ -33,7 +33,7 @@ jobs:
           PR_NUMBER: ${{ inputs.pr_number || github.event.issue.number }}
         run: |
           
-          echo "---------------->>>>>"
+          echo ">>>---------------->>>>>"
           echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
           gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
