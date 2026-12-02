@@ -13,7 +13,7 @@ permissions: {}
 jobs:
   linter:
     name: Ruff linter check
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     permissions:
       contents: read
 
@@ -36,7 +36,7 @@ jobs:
   python-test:
     name: Python Unit Tests
     needs: linter
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     permissions:
       contents: read
     env:
@@ -96,7 +96,7 @@ jobs:
 
   test-report:
     name: Publish Test Report
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     needs: python-test
     if: ${{ always() && needs.python-test.result == 'success' }}
     permissions:
