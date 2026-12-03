@@ -32,6 +32,14 @@ run_trivy_analysis     = false
 run_terraform_plan     = false
 ```
 
+Any other `terraform/main_module` input can also be overridden here — e.g.
+`ai_temperature` or `log_level` for the instance's lambdas:
+
+```hcl
+ai_temperature = 0.2
+log_level      = "DEBUG"
+```
+
 `run_terraform_apply` has no per-instance effect: the apply stage only runs on
 pushes to `main`.
 

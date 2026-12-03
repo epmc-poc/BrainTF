@@ -21,10 +21,13 @@ shared role, repo-level CI variables), which branch instances reuse.
 | OIDC provider / role | created & owned by PROD | reused (not recreated) |
 
 The comment bot on a branch instance only answers pull requests **from its own
-branch** (`TARGET_BRANCH`). The unit of ownership is the branch: the deploy
-writes an owner marker (`s3://<state bucket>/main-module/<id>/owner`) naming the
-branch, and a deploy or destroy from any other branch that maps to the same ID
-is refused until the instance is destroyed.
+branch** (`TARGET_BRANCH`). The instance also registers that branch as an SSM
+parameter under `/<repo>/_instances/` — the PROD bot consults this registry and
+leaves those branches' PRs to their instances, so there is no duplicate answer.
+The unit of ownership is the branch: the deploy writes an owner marker
+(`s3://<state bucket>/main-module/<id>/owner`) naming the branch, and a deploy
+or destroy from any other branch that maps to the same ID is refused until the
+instance is destroyed.
 
 ## Safe test: deploy a branch instance without touching PROD
 
@@ -74,7 +77,7 @@ the owner-marker check. Prod deploys only from `main` (like the CI gate —
 
 `.github/instances/<instance_id>.tfvars` is applied at plan time (before the
 `-var` flags, so it can never override the instance identity) — e.g. temporary
-stage toggles or an `owner_filter`. The file must be deleted before the branch
+settings of a branch instance. The file must be deleted before the branch
 merges to `main`; a pipeline guard job fails otherwise.
 
 ## What is shared and not isolated
