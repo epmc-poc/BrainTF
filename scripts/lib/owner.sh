@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 # lib/owner.sh — instance ownership marker next to the state object.
 # Sourced after common.sh; expects STATE_BUCKET, STATE_KEY, TARGET_BRANCH,
-# OWNER_GITHUB, INSTANCE_ID.
+# INSTANCE_ID, ID_EXPLICIT.
 #
-# Two contexts can derive the same instance ID (a branch and a developer handle
-# can both sanitise to the same suffix). A marker object next to the state
-# records who the instance belongs to, so a foreign deploy/destroy refuses
-# instead of clobbering it. Marker content: the served branch for a branch
-# instance, the owner handle for a personal one.
+# Two branches can derive the same instance ID (same ticket key). A marker
+# object next to the state records the branch an instance belongs to, so a
+# deploy or destroy from any other branch refuses instead of clobbering it.
 
 _owner_key() { printf '%s' "${STATE_KEY%/*}/owner"; }
 
@@ -26,29 +24,37 @@ owner_read() {
   return 1
 }
 
-owner_expected() { printf '%s' "${TARGET_BRANCH:-$OWNER_GITHUB}"; }
+# The unit of ownership is the served branch, exactly like the pipeline claim.
+owner_expected() { printf '%s' "${TARGET_BRANCH}"; }
 
 owner_claim() {
   local owner expected
   owner="$(owner_read)" || die "cannot read the ownership marker"
   expected="$(owner_expected)"
+  [[ -n "$expected" ]] || { warn "no target branch — instance '${INSTANCE_ID}' left unclaimed"; return 0; }
   if [[ -n "$owner" && "$owner" != "$expected" ]]; then
-    die "instance '${INSTANCE_ID}' belongs to '${owner}', not '${expected}'. Destroy it first or pick another ID."
+    die "instance '${INSTANCE_ID}' belongs to branch '${owner}', not '${expected}'. Destroy it first, or rename this branch so it derives a different ID."
   fi
   if [[ -z "$owner" ]]; then
     printf '%s' "$expected" | aws s3 cp - "s3://${STATE_BUCKET}/$(_owner_key)" --content-type text/plain \
       || die "cannot write the ownership marker"
-    log "Instance '${INSTANCE_ID}' claimed for '${expected}'"
+    log "Instance '${INSTANCE_ID}' claimed for branch '${expected}'"
   fi
 }
 
-# Refuse to destroy an instance owned by someone else unless FORCE=1.
+# Same rule as the destroy pipeline: an explicit instance ID is an operator
+# naming the instance — proceed without a check. A branch-derived run must match
+# the marker; a missing marker still proceeds (manual run path).
 owner_check_destroy() {
+  if [[ "${ID_EXPLICIT:-}" == "1" ]]; then
+    log "explicit INSTANCE_ID — operator destroy, owner check skipped"
+    return 0
+  fi
   local owner expected
   owner="$(owner_read)" || die "cannot read the ownership marker"
   expected="$(owner_expected)"
   if [[ -n "$owner" && "$owner" != "$expected" && "${FORCE:-}" != "1" ]]; then
-    die "instance '${INSTANCE_ID}' belongs to '${owner}', not '${expected}'. Re-run with FORCE=1 to destroy anyway."
+    die "instance '${INSTANCE_ID}' belongs to branch '${owner}', not '${expected}'. Destroy with INSTANCE_ID=${INSTANCE_ID} (operator) or FORCE=1."
   fi
 }
 

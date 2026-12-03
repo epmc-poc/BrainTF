@@ -1,15 +1,16 @@
 # BrainTF instance deployment — thin wrappers around scripts/deploy.sh and
 # scripts/destroy.sh (the same steps deploy-braintf.yml / destroy-braintf.yml run).
 #
-#   make plan    INSTANCE_ID=vasjr   # dry run: resolve, config, init, plan
-#   make deploy  INSTANCE_ID=vasjr   # deploy a personal instance
-#   make destroy INSTANCE_ID=vasjr   # tear it down
+#   make plan                 # dry run for the CURRENT BRANCH's instance
+#   make deploy               # deploy the current branch's instance
+#   make destroy              # tear it down (owner-marker checked)
+#   make deploy INSTANCE_ID=dev    # explicit instance ID (operator run)
 #
-# INSTANCE_ID defaults to your GitHub handle (gh api user / GITHUB_ACTOR),
-# then to the current branch. See scripts/deploy.sh for all env toggles
-# (CONFIG_SOURCE, TARGET_BRANCH, OWNER_GITHUB, PLAN_ONLY, AUTO_APPROVE).
+# INSTANCE_ID defaults to the ID derived from the current branch via
+# .github/scripts/instance-id.sh. See scripts/deploy.sh for all env toggles
+# (CONFIG_SOURCE, TARGET_BRANCH, OWNER_FILTER, PLAN_ONLY, AUTO_APPROVE, ...).
 
-export INSTANCE_ID TARGET_BRANCH OWNER_GITHUB CONFIG_SOURCE VCS_PROVIDER STATE_BUCKET STATE_REGION AUTO_APPROVE FORCE
+export INSTANCE_ID TARGET_BRANCH OWNER_GITHUB OWNER_FILTER CONFIG_SOURCE VCS_PROVIDER STATE_BUCKET STATE_REGION AUTO_APPROVE FORCE ALLOW_PROD_ANY_REF
 
 .PHONY: deploy plan destroy
 

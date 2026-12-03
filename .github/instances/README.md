@@ -8,7 +8,9 @@ own CI stage toggles.
 - Create `.github/instances/<instance-id>.tfvars`, where `<instance-id>` is what
   `.github/scripts/instance-id.sh <branch>` prints (e.g. `epmcacmaws-504`).
 - On the next push, `deploy-braintf.yml` passes the file to `terraform plan` for
-  that instance only. Prod never reads these files.
+  that instance only, before the `-var` flags, so it can never override the
+  instance identity (`instance_id`, `target_branch`). Prod never reads these
+  files. `scripts/deploy.sh` applies the same file for a local deploy.
 - The instance publishes its toggles as repository variables named
   `RUN_<STAGE>_<INSTANCE_ID>` (upper case, `-` replaced by `_`), e.g.
   `RUN_CHECKOV_ANALYSIS_EPMCACMAWS_504`.

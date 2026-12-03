@@ -2,20 +2,23 @@
 # destroy.sh — tear down one BrainTF instance (never prod).
 #
 # Same steps as .github/workflows/destroy-braintf.yml, runnable locally under
-# your own AWS login. Requires an explicit INSTANCE_ID — an operator naming the
-# instance, like a manual workflow run with instance_id set.
+# your own AWS login.
 #
 # Env:
-#   INSTANCE_ID=<id>   REQUIRED. The instance suffix to destroy ("prod" refused).
-#   OWNER_GITHUB=<l>   expected owner for the marker check (default: INSTANCE_ID)
-#   TARGET_BRANCH=<b>  expected branch for the marker check
-#   FORCE=1            destroy even when the owner marker names someone else
+#   INSTANCE_ID=<id>   instance suffix to destroy ("prod" refused).
+#                      Default: derived from the current branch via
+#                      .github/scripts/instance-id.sh — the branch-instance
+#                      destroy must then pass the owner-marker check.
+#                      An explicit ID is an operator run: the check is skipped.
+#   TARGET_BRANCH=<b>  branch for the marker check (default: current branch)
+#   FORCE=1            extra escape: destroy despite a foreign owner marker
 #   CONFIG_SOURCE=ssm|local   (default: ssm)
 #   VCS_PROVIDER, STATE_BUCKET, STATE_REGION — as in deploy.sh
 #   AUTO_APPROVE=1     non-interactive destroy
 #
 # Usage:
-#   ./scripts/destroy.sh INSTANCE_ID=vasjr
+#   ./scripts/destroy.sh                  # destroy the current branch's instance
+#   ./scripts/destroy.sh INSTANCE_ID=dev  # explicit instance ID (operator run)
 #
 set -euo pipefail
 
@@ -45,10 +48,12 @@ for arg in "$@"; do
   esac
 done
 
-[[ -n "${INSTANCE_ID:-}" && "${INSTANCE_ID}" != "prod" ]] \
-  || die "INSTANCE_ID is required and must not be 'prod' (the prod instance is never destroyed by this script)."
+[[ "${INSTANCE_ID:-}" != "prod" ]] \
+  || die "INSTANCE_ID must not be 'prod' (the prod instance is never destroyed by this script)."
 
 resolve_instance
+[[ -n "$INSTANCE_ID" ]] || die "cannot destroy prod (resolved the primary instance)"
+
 config_pull
 
 log "Preflight check"
