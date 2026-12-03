@@ -14,8 +14,6 @@
 #                      "" only for prod / detached HEAD).
 #   OWNER_GITHUB=<l>   deployer's GitHub login — OwnerGithub tag only (default:
 #                      GITHUB_ACTOR / `gh api user`).
-#   OWNER_FILTER=<l>   optional comment-lambda author filter (-var owner_filter;
-#                      default "" = answer every PR the branch filter admits).
 #   CONFIG_SOURCE=ssm|local   pull tfvars+secrets from SSM (default) or use the
 #                             files already in terraform/main_module.
 #   VCS_PROVIDER=github|gitlab (default: github — selects the SSM path)
@@ -85,9 +83,9 @@ fi
 # tfvars; a suffixed instance is tagged with its ID.
 log "Planning terraform/main_module"
 ARGS=()
-# Optional temporary settings of a branch instance (e.g. its own stage toggles
-# or an owner_filter), see .github/instances/README.md. Listed before the -var
-# flags so it can never override the instance identity below.
+# Optional temporary settings of a branch instance, see
+# .github/instances/README.md. Listed before the -var flags so it can never
+# override the instance identity below.
 OVERRIDES="${REPO_ROOT}/.github/instances/${INSTANCE_ID}.tfvars"
 if [[ -n "$INSTANCE_ID" && -f "$OVERRIDES" ]]; then
   log "Applying instance overrides from .github/instances/${INSTANCE_ID}.tfvars"
@@ -97,7 +95,6 @@ ARGS+=(
   -var="instance_id=${INSTANCE_ID}"
   -var="target_branch=${TARGET_BRANCH}"
   -var="owner_github=${OWNER_GITHUB}"
-  -var="owner_filter=${OWNER_FILTER}"
 )
 [[ -n "$INSTANCE_ID" ]] && ARGS+=(-var="environment=${INSTANCE_ID}")
 

@@ -9,7 +9,6 @@
 #   DEPLOY_BRANCH  branch the script runs on (used for the prod-main gate)
 #   ID_EXPLICIT    "1" when INSTANCE_ID was named explicitly (operator run)
 #   OWNER_GITHUB   deployer's GitHub login — OwnerGithub tag only, not ownership
-#   OWNER_FILTER   optional lambda author filter (-var owner_filter; "" = off)
 #
 # Resolution order for the instance ID (same as the pipeline gate):
 #   1. $INSTANCE_ID already set in the environment ("prod" selects PROD)
@@ -36,12 +35,11 @@ branch_allowlisted() {
 
 resolve_instance() {
   # The deployer's login is only the OwnerGithub tag (set by github.actor in CI,
-  # `gh api user` locally). The lambda author filter is a separate OWNER_FILTER.
+  # `gh api user` locally). Ownership belongs to the branch, not the deployer.
   OWNER_GITHUB="${OWNER_GITHUB:-${GITHUB_ACTOR:-}}"
   if [[ -z "$OWNER_GITHUB" ]] && command -v gh >/dev/null 2>&1; then
     OWNER_GITHUB="$(gh api user --jq .login 2>/dev/null || true)"
   fi
-  OWNER_FILTER="${OWNER_FILTER:-}"
   ID_EXPLICIT=0
 
   local branch

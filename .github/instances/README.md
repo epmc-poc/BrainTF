@@ -12,13 +12,13 @@ Temporary Terraform settings for a single per-branch BrainTF instance.
   Prod never reads these files.
 - Without a file the instance gets the shared defaults.
 
-Useful contents: any `terraform/main_module` input — e.g. `owner_filter` to
-restrict the comment bot to one author's PRs, or a different `ai_temperature`.
+Useful contents: any `terraform/main_module` input — e.g. a different
+`ai_temperature` or `log_level` for the instance's lambdas.
 
 ```hcl
 # .github/instances/epmcacmaws-504.tfvars
-owner_filter   = "some-login"
 ai_temperature = 0.2
+log_level      = "DEBUG"
 ```
 
 ## Before merging
