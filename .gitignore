@@ -136,3 +136,6 @@ config
 
 # Per-branch instance overrides are committed on purpose (.github/instances/README.md)
 !.github/instances/*.tfvars
+
+# Terraform plan output written by scripts/deploy.sh
+tfplan
