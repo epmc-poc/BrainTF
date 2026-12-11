@@ -188,7 +188,17 @@ locals {
         masked      = false
         protected   = false
       }
-    ]
+    ],
+    # Main-branch gate before apply: used only by the GitLab pipeline
+    var.vcs_provider == "gitlab" ? [
+      {
+        key         = "RUN_MAIN_BRANCH_CHECK"
+        value       = var.run_main_branch_check
+        description = "Enable or disable the main-branch gate before Terraform apply (Managed by Terraform)"
+        masked      = false
+        protected   = false
+      }
+    ] : []
   )
   # Parameter Strings
   ssm_parameters = var.ai_handler_create ? {
