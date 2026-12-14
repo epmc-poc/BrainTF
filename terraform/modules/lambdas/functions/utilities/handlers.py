@@ -479,7 +479,7 @@ def handle_flush_command(event: dict[str, Any], rest_comment: list[str]) -> None
     """
     logger.info('Processing flush command...')
 
-    merge_or_pull_req_id = event.get('metadata', {}).get('merge_or_pull_req_id')
+    merge_or_pull_req_id = event["metadata"]["merge_or_pull_req_id"]
     path_to_files_for_deletion = f"{config.path_to_artifacts}/{merge_or_pull_req_id}/"
 
     file_names = rest_comment
@@ -507,7 +507,7 @@ def handle_flush_command(event: dict[str, Any], rest_comment: list[str]) -> None
         delete_response = delete_files_from_s3(config.artifacts_bucket, path_to_files_for_deletion, file_names)
 
     except CommonException as e:
-        logger.exception(f"An error occurred while trying to delete files from S3. Error: {e}")
+        logger.exception(f"An error occurred while trying to delete files from S3.")
         add_award_to_note(event, FAILURE)
         return
 
