@@ -25,9 +25,9 @@ Below is a guide to the supported commands:
 
 `bot diff <path/to/file1> [<path/to/file2> ...]` - shows colored diffs for a **specific file** or **files** corrected by AI.
 
-`bot flush *` or `bot flush all` - triggers **all** files fixed by AI bot deletion.
+`bot flush *` or `bot flush all` - deletes **all** files fixed by AI bot.
 
-`bot flush <path/to/file1> [<path/to/file2> ...]` - triggers a **specific file** or **files** fixed by AI bot deletion.
+`bot flush <path/to/file1> [<path/to/file2> ...]` - deletes a **specific file** or **files** fixed by AI bot.
 
 `bot prompt <user prompt>` - sends custom prompt to AI.
 
