@@ -424,7 +424,7 @@ def delete_files_from_s3(bucket_name: str, path_to_files: str, file_names: list[
 
         return delete_response
 
-    except ClientError as e:
-        message = str(e)
-        logger.exception(f"An error occurred while trying to delete files from S3. Error: {e}")
+    except ClientError:
+        message = "An error occurred while trying to delete files from S3."
+        logger.exception(message)
         raise CommonException(message)

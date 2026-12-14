@@ -489,7 +489,7 @@ def handle_flush_command(event: dict[str, Any], rest_comment: list[str]) -> None
 
     files_in_path = get_file_names_from_s3_directory(config.artifacts_bucket, path_to_files_for_deletion)
     if file_names:
-        absent_files = [file_name for file_name in file_names if not file_name in files_in_path]
+        absent_files = [file_name for file_name in file_names if file_name not in files_in_path]
         if absent_files:
             logger.warning(f"Files requested for deletion are not available in s3 bucket: {absent_files}")
             add_award_to_note(event, FAILURE)
