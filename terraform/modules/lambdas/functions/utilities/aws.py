@@ -364,7 +364,7 @@ def put_messages_to_db(
     client.transact_write_items(TransactItems=transact_items)
 
 
-def delete_files_from_s3(bucket_name: str, path_to_files: str, file_names: list[str] | None=None) -> None | dict:
+def delete_files_from_s3(bucket_name: str, path_to_files: str, file_names: list[str] | None=None) -> dict:
     """
     Deletes files from an Amazon S3 bucket under a specified prefix.
 
