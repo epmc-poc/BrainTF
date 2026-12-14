@@ -506,8 +506,8 @@ def handle_flush_command(event: dict[str, Any], rest_comment: list[str]) -> None
     try:
         delete_response = delete_files_from_s3(config.artifacts_bucket, path_to_files_for_deletion, file_names)
 
-    except CommonException as e:
-        logger.exception(f"An error occurred while trying to delete files from S3.")
+    except CommonException:
+        logger.exception("An error occurred while trying to delete files from S3.")
         add_award_to_note(event, FAILURE)
         return
 
