@@ -202,17 +202,17 @@ Before finishing your response, verify it contains exactly one "Corrected file" 
 
 FLUSH_FILES_MESSAGE: str = """
 :information_source: AI Bot message
- 
+
 ---
- 
+
 <details>
 <summary>List of files deleted by AI bot</summary>
 <br>
 
 {deleted_files_str} 
- 
+
 </details>
- 
+
 ---
 """.lstrip().removesuffix("\n")
 
