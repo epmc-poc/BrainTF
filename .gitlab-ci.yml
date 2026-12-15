@@ -766,7 +766,7 @@ terraform-apply:
         if [[ "$CURRENT_HEAD_SHA" != "$CI_COMMIT_SHA" ]]; then
           echo -e "\033[33mCommit ${CI_COMMIT_SHA} is no longer the HEAD of ${CI_COMMIT_BRANCH} (current HEAD: ${CURRENT_HEAD_SHA}).\033[0m"
           echo -e "\033[33mSkipping ${TOOL_NAME}: a newer pipeline will deploy the latest code.\033[0m"
-          exit 0
+          exit 3 # Allowed exit code (see allow_failure below): the job shows "passed with warnings"
         fi
         echo -e "\033[32mCommit ${CI_COMMIT_SHA} is the HEAD of ${CI_COMMIT_BRANCH}. Proceeding with ${TOOL_NAME}.\033[0m"
       fi
@@ -800,7 +800,8 @@ terraform-apply:
         echo -e "\033[31m$TOOL_NAME completed with errors. Failing the job.\033[0m"
         exit $EXIT_CODE
       fi
-  allow_failure: false
+  allow_failure:
+    exit_codes: 3 # Main-branch gate skip shows as "passed with warnings"; any other non-zero exit code fails the job
   needs:
     # Provision tools; wait for plan completion without consuming its artifacts
     - job: setup
@@ -816,5 +817,4 @@ terraform-apply:
   rules:
     # Post-merge pipeline on main; gated by global toggle, manual approval required
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main" && $RUN_TERRAFORM_APPLY =~ /^\s*true\s*$/i'
-      when: manual
-      allow_failure: false
+      when: manual # No rules:allow_failure here: it would override the job-level exit_codes

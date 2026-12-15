@@ -178,7 +178,7 @@ By default, on a push to `main` the GitLab pipeline runs only `terraform-plan` a
 When the gate is enabled:
 
 1. On push to `main`, the `terraform-fmt` job (`terraform fmt -check`) runs for the pipeline commit. `terraform-apply` does not run if it fails.
-2. At the start of `terraform-apply`, the pipeline commit (`$CI_COMMIT_SHA`) is compared with the current HEAD of the branch. If a newer commit has landed, apply is skipped with a clear message in the job log (the job stays green, the newer pipeline deploys the latest code).
+2. At the start of `terraform-apply`, the pipeline commit (`$CI_COMMIT_SHA`) is compared with the current HEAD of the branch. If a newer commit has landed, apply is skipped with a clear message in the job log (the job exits with code 3 and shows as "passed with warnings", so skipped applies are easy to tell apart from the one that deployed; the newer pipeline deploys the latest code).
 3. `terraform-apply` uses `resource_group: terraform-apply`, so two applies never run at the same time.
 
 When the gate is disabled (default), the pipeline behaves as before.
