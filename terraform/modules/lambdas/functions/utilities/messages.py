@@ -209,7 +209,7 @@ FLUSH_FILES_MESSAGE: str = """
 <summary>List of files deleted by AI bot</summary>
 <br>
 
-{deleted_files_str} 
+{deleted_files_str}
 
 </details>
 
