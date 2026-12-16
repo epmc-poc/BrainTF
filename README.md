@@ -114,3 +114,5 @@ This Bot supports the following structured comment commands to trigger automatio
 
 * [Installation and configuration processes](docs/installation.md)
 * [BrainTF Demo Scenario](docs/demo_guide.md)
+
+[EDITED-2]
