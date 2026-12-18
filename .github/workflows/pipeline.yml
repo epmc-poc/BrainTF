@@ -134,7 +134,7 @@ jobs:
             run: |
               LOCAL_BIN="$HOME/.local/bin"
               echo -e "\033[34mInstalling TFsec...\033[0m"
-              curl -L https://github.com/aquasecurity/tfsec/releases/download/${TFSEC_VERSION}/tfsec-linux-amd64 -o "$LOCAL_BIN/tfsec"
+              curl -fsSL "https://github.com/aquasecurity/tfsec/releases/download/${TFSEC_VERSION}/tfsec-linux-amd64" -o "$LOCAL_BIN/tfsec"
               chmod +x "$LOCAL_BIN/tfsec"
               echo -e "\033[32mTFsec installed successfully.\033[0m"
 
