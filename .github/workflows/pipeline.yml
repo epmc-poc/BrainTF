@@ -83,15 +83,16 @@ jobs:
     needs:
       - validate-work-dirs
     outputs:
-      source-sha: ${{ steps.get-sha.outputs.source_sha }} # Output variable for the next job
-      # Re-exported so jobs calling run-scanner.yml can read them: a job's `with:`
-      # block only sees needs/vars/github/secrets context, not this workflow's
-      # own top-level `env:` -- `env.*` isn't resolvable there.
-      work-dirs: ${{ steps.export-config.outputs.work_dirs }}
-      cache-key: ${{ steps.export-config.outputs.cache_key }}
-      terraform-version: ${{ steps.export-config.outputs.terraform_version }}
-      tflint-version: ${{ steps.export-config.outputs.tflint_version }}
-      trivy-version: ${{ steps.export-config.outputs.trivy_version }}
+      # PR head commit on pull_request events, the pushed/dispatched commit otherwise
+      source-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+      # Passed through setup outputs so jobs calling run-scanner.yml can read them:
+      # a calling job's `with:` block can't resolve this workflow's top-level `env:`.
+      work-dirs: ${{ env.WORK_DIRS }}
+      # Must match the key of this job's Restore Tools Cache step below, so change both together.
+      cache-key: tools-cache-v5-${{ env.CHECKOV_VERSION }}-${{ env.TFSEC_VERSION }}
+      terraform-version: ${{ env.TERRAFORM_VERSION }}
+      tflint-version: ${{ env.TFLINT_VERSION }}
+      trivy-version: ${{ env.TRIVY_VERSION }}
     steps:
       - name: Verify preinstalled tools (AWS CLI, jq)
         run: |
@@ -143,27 +144,6 @@ jobs:
           echo -e "\033[34mVerifying installed tools:\033[0m"
           echo -n "Checkov Version: "; checkov --version || { echo "Checkov installation failed"; exit 1; }
           echo -n "TFsec Version: "; tfsec --version || { echo "TFsec installation failed"; exit 1; }
-
-      - name: Get Source Commit SHA
-        id: get-sha
-        run: |
-          if [ "${{ github.event_name }}" == "pull_request" ]; then
-            echo "source_sha=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "source_sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Export shared config for run-scanner.yml callers
-        id: export-config
-        run: |
-          echo "work_dirs=$WORK_DIRS" >> "$GITHUB_OUTPUT"
-          # Cache key built here, once -- run-scanner.yml just takes the
-          # finished string, so the format only needs to match the "setup"
-          # job's own Restore Tools Cache step in one place, not two.
-          echo "cache_key=tools-cache-v5-${CHECKOV_VERSION}-${TFSEC_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "terraform_version=$TERRAFORM_VERSION" >> "$GITHUB_OUTPUT"
-          echo "tflint_version=$TFLINT_VERSION" >> "$GITHUB_OUTPUT"
-          echo "trivy_version=$TRIVY_VERSION" >> "$GITHUB_OUTPUT"
 
   terraform-fmt:
     name: Terraform Format Check

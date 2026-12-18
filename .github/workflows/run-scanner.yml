@@ -25,7 +25,7 @@ on:
         required: true
         type: string
       source-sha:
-        description: "Commit SHA to report against (needs.setup.outputs.source_sha in the caller)"
+        description: "Commit SHA to report against (needs.setup.outputs.source-sha in the caller)"
         required: true
         type: string
       tflint-version:
