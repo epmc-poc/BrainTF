@@ -1,13 +1,13 @@
 data "aws_caller_identity" "current" {}
 
 resource "aws_cloudwatch_log_group" "demo_fixed" {
-  name              = "/braintf/demo/fixed"
+  name= "/braintf/demo/fixed"
   retention_in_days = 365
   kms_key_id        = aws_kms_key.demo_fixed.arn
 
   tags = {
     Environment = "Demo"
-    ManagedBy   = "Terraform"
+    ManagedBy= "Terraform"
   }
 }
 
