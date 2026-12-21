@@ -233,3 +233,10 @@ NO_DELETION_FILES_MESSAGE: str ="""
 > There are no corrected files available for deletion.\\
 > Comment `bot list` to check available files.
 """.lstrip().removesuffix("\n")
+
+EXCEPTION_COMMAND_MESSAGE: str ="""
+:information_source: AI Bot message
+
+---
+> :no_entry: {message}
+""".lstrip().removesuffix("\n")

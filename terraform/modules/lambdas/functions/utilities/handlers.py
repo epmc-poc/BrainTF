@@ -17,6 +17,7 @@ from utilities.logger import logger
 from utilities.messages import (
     AI_RESPONSE_MESSAGE,
     DIFF_FILES_MESSAGE,
+EXCEPTION_COMMAND_MESSAGE,
     FILES_NOT_IN_REPO_MESSAGE,
     FLUSH_FILES_MESSAGE,
     LIST_FILES_MESSAGE,
@@ -282,35 +283,41 @@ def handle_bot_commands(event: dict[str, Any], rest_comment: list[str]) -> None:
     if rest_comment:
         command: str = rest_comment[0]
         rest_comment: list[str] = rest_comment[1:]
+        try:
 
-        if command == 'approve' and rest_comment:
-            logger.info('Approve context found in the comment.')
-            handle_approve_command(event, rest_comment)
+            if command == 'approve' and rest_comment:
+                logger.info('Approve context found in the comment.')
+                handle_approve_command(event, rest_comment)
 
-        elif command == 'list':
-            logger.info('List context found in the comment.')
-            add_award_to_note(event, SUCCESS)
-            handle_list_command(event)
+            elif command == 'list':
+                logger.info('List context found in the comment.')
+                add_award_to_note(event, SUCCESS)
+                handle_list_command(event)
 
-        elif command == 'prompt' and rest_comment:
-            logger.info('Prompt context found in the comment.')
-            add_award_to_note(event, SUCCESS)
-            handle_prompt_command(event, rest_comment)
+            elif command == 'prompt' and rest_comment:
+                logger.info('Prompt context found in the comment.')
+                add_award_to_note(event, SUCCESS)
+                handle_prompt_command(event, rest_comment)
 
-        elif command == 'show':
-            logger.info('Show context found in the comment.')
-            handle_show_command(event, rest_comment)
+            elif command == 'show':
+                logger.info('Show context found in the comment.')
+                handle_show_command(event, rest_comment)
 
-        elif command == 'diff':
-            logger.info('Diff context found in the comment.')
-            handle_diff_command(event, rest_comment)
+            elif command == 'diff':
+                logger.info('Diff context found in the comment.')
+                handle_diff_command(event, rest_comment)
 
-        elif command == 'flush':
-            logger.info('Flush context found in the comment.')
-            handle_flush_command(event, rest_comment)
-        else:
-            logger.info(f'Unknown bot command: {command}')
+            elif command == 'flush':
+                logger.info('Flush context found in the comment.')
+                handle_flush_command(event, rest_comment)
+            else:
+                logger.info(f'Unknown bot command: {command}')
+                add_award_to_note(event, FAILURE)
+        except Exception:# noqa: BLE001
+            message = f"An error occurred while handling {command} command."
+            logger.exception(message)
             add_award_to_note(event, FAILURE)
+            post_comment(event,EXCEPTION_COMMAND_MESSAGE.format(message=message))
     else:
         logger.info('No specific bot command provided.')
         add_award_to_note(event, FAILURE)
@@ -439,7 +446,8 @@ def handle_approve_command(event: dict[str, Any], rest_comment: list[str]) -> No
     else:
         logger.info('Approving specific rest_comment...')
 
-        fixed_files: list[str] = get_file_names_from_s3_directory(config.artifacts_bucket, path_to_files_for_approval)
+        fixed_files: list[str] = get_file_names_from_s3_directory(config.artifacts_bucket,
+                                                                  path_to_files_for_approval)
 
         wrong_files = [file_name for file_name in rest_comment if file_name not in fixed_files]
         if wrong_files:
@@ -490,31 +498,24 @@ def handle_flush_command(event: dict[str, Any], rest_comment: list[str]) -> None
     files_in_path = get_file_names_from_s3_directory(config.artifacts_bucket, path_to_files_for_deletion)
     if file_names:
         absent_files = [file_name for file_name in file_names if file_name not in files_in_path]
+
         if absent_files:
             logger.warning(f"Files requested for deletion are not available in s3 bucket: {absent_files}")
             add_award_to_note(event, FAILURE)
-            post_comment(event, UNAVAILABLE_DELETION_FILES_MESSAGE.format(unavailable_files=', '.join(absent_files)))
+            post_comment(event,
+                         UNAVAILABLE_DELETION_FILES_MESSAGE.format(unavailable_files=', '.join(absent_files)))
             return
-
     if not files_in_path:
         logger.warning('No corrected files found in artifact s3 bucket')
         add_award_to_note(event, SUCCESS)
         post_comment(event, NO_DELETION_FILES_MESSAGE)
         return
 
-
-    try:
-        delete_response = delete_files_from_s3(config.artifacts_bucket, path_to_files_for_deletion, file_names)
-
-    except CommonException:
-        logger.exception("An error occurred while trying to delete files from S3.")
-        add_award_to_note(event, FAILURE)
-        return
-
-
+    delete_response = delete_files_from_s3(config.artifacts_bucket, path_to_files_for_deletion, file_names)
     add_award_to_note(event, SUCCESS)
 
     deleted = delete_response.get("Deleted", [])
 
-    deleted_files_str = '\n\n'.join(f'`{file_data["Key"].removeprefix(path_to_files_for_deletion)}`' for file_data in deleted)
+    deleted_files_str = '\n\n'.join(
+        f'`{file_data["Key"].removeprefix(path_to_files_for_deletion)}`' for file_data in deleted)
     post_comment(event, FLUSH_FILES_MESSAGE.format(deleted_files_str=deleted_files_str))
