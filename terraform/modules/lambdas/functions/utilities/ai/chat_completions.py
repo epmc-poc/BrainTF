@@ -10,6 +10,7 @@ from openai.types.chat import (
 from config import config
 from utilities.logger import logger
 from utilities.messages import SYSTEM_ROLE_MESSAGE
+from utilities.exceptions import CommonException
 
 
 def generate_response_ai(messages: list[ChatCompletionMessageParam], retries: int = 3) -> dict:
@@ -43,12 +44,15 @@ def generate_response_ai(messages: list[ChatCompletionMessageParam], retries: in
     }
     request_messages: list[ChatCompletionMessageParam] = [system_role_message] + messages
 
-    client = OpenAI(
+    try:
+        client = OpenAI(
         base_url=config.ai_api_base_url,
         api_key=config.ai_api_token,
         max_retries=0,
     )
 
+    except Exception:  # noqa: BLE001
+        CommonException.raise_exception(f"An error occurred while generating AI response.")
     attempt = 0
 
     while True:
