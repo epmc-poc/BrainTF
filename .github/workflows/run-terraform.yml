@@ -84,6 +84,8 @@ jobs:
           FIRST_DIR_ONLY: ${{ inputs.first-dir-only }}
           USE_BACKEND: ${{ inputs.use-backend }}
           POST_COMMENT: ${{ inputs.post-comment }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # Automatically defined variables managed by Terraform (terraform/main_module). Change them there, not in the VCS UI.
           AWS_S3_BUCKET: ${{ vars.ARTIFACTS_BUCKET }}
           VCS_API_ENDPOINT: ${{ github.api_url }}
           OIDC_ROLE_ARN: ${{ vars.OIDC_ROLE_ARN }}
@@ -91,7 +93,6 @@ jobs:
           VCS_PROVIDER: ${{ vars.VCS_PROVIDER }}
           AI_HANDLER_CREATE: ${{ vars.AI_HANDLER_CREATE }}
           TERRAFORM_BACKEND_PARAMS: ${{ vars.TERRAFORM_BACKEND_PARAMS }}
-          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           # AI handler's tool-name matching (utilities/ai/prompt.py) still expects the
           # bare "Terraform" string for validate; keep it bare here to match, since it
