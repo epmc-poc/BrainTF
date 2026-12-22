@@ -12,7 +12,7 @@ from utilities.aws import (
     get_particular_files_from_s3_directory,
     upload_files_to_s3,
 )
-from utilities.exceptions import CommonException, InvalidEventMetadata
+from utilities.exceptions import InvalidEventMetadata
 from utilities.logger import logger
 from utilities.messages import (
     AI_RESPONSE_MESSAGE,

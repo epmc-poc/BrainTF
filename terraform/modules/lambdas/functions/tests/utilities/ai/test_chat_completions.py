@@ -5,6 +5,7 @@ from typing import Any
 import httpx2
 import pytest
 from openai.types.chat import ChatCompletionUserMessageParam
+
 from utilities.exceptions import CommonException
 
 

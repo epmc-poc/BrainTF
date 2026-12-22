@@ -54,6 +54,8 @@ def upload_files_to_s3(
         A dictionary with two keys:
             "uploaded": A list of file paths that were successfully uploaded.
             "failed": A list of file paths that failed to upload.
+
+    Raises: CommonException
     """
     uploaded: list[str] = []
     failed: list[str] = []
@@ -81,8 +83,8 @@ def upload_files_to_s3(
             failed.append(file_path)
             logger.exception(f"Failed to upload file '{file_path}' to bucket '{bucket_name}'.")
 
-        except Exception:
-            CommonException.raise_exception(f"Exception while uploading files to bucket '{bucket_name}'.")
+        except Exception:# noqa: BLE001
+            CommonException.log_and_raise_exception(f"Exception while uploading files to bucket '{bucket_name}'.")
 
     return {
         "uploaded": uploaded,
@@ -109,6 +111,8 @@ def get_file_names_from_s3_directory(bucket_name: str, path_to_files: str) -> li
     Raises:
         Any exceptions raised by the AWS SDK for Python (Boto3) while interacting
         with the S3 service.
+
+    Raises: CommonException
     """
     file_names: list[str] = []
     continuation_token: str | None = None
@@ -138,7 +142,7 @@ def get_file_names_from_s3_directory(bucket_name: str, path_to_files: str) -> li
                 break
 
     except Exception:  # noqa: BLE001
-        CommonException.raise_exception(f"Failed to get bucket '{bucket_name}' file names.")
+        CommonException.log_and_raise_exception(f"Failed to get bucket '{bucket_name}' file names.")
 
     return file_names
 
@@ -160,9 +164,7 @@ def get_all_files_from_s3_directory(
         A list of tuples where each tuple contains the relative file key (str) and
         the content of the file (str).
 
-    Raises:
-        Exception: Propagates AWS SDK, response-shape, or UTF-8 decoding errors if they
-            occur while listing or reading objects.
+    Raises: CommonException
     """
     files: list[tuple[str, str]] = []
     continuation_token: str | None = None
@@ -204,7 +206,7 @@ def get_all_files_from_s3_directory(
                 break
 
     except Exception:  # noqa: BLE001
-        CommonException.raise_exception(f"Failed to get all bucket '{bucket_name}' files.")
+        CommonException.log_and_raise_exception(f"Failed to get all bucket '{bucket_name}' files.")
 
     return files
 
@@ -232,6 +234,8 @@ def get_particular_files_from_s3_directory(
     Returns:
         List[Tuple[str, str]]: A list of tuples where each tuple contains a file name and its
         corresponding file content as a string.
+
+    Raises: CommonException
     """
     files: list[tuple[str, str]] = []
     try:
@@ -258,8 +262,8 @@ def get_particular_files_from_s3_directory(
 
             except ClientError:
                 logger.exception(f"Failed to retrieve file '{file_name}' from S3.")
-    except Exception:
-            CommonException.raise_exception(f"Failed to get particular bucket '{bucket_name}' files.")
+    except Exception:# noqa: BLE001
+            CommonException.log_and_raise_exception(f"Failed to get particular bucket '{bucket_name}' files.")
     return files
 
 
@@ -282,9 +286,7 @@ def get_file_content_with_metadata_from_s3(s3_bucket: str, s3_key: str) -> dict:
             - "metadata": A dictionary containing the file's metadata.
                 Returns None if the operation fails.
 
-    Raises:
-        Exception: Propagates errors from S3 metadata or object retrieval after they
-            are logged.
+    Raises: CommonException
     """
     try:
         s3_client = _s3_client()
@@ -312,7 +314,7 @@ def get_file_content_with_metadata_from_s3(s3_bucket: str, s3_key: str) -> dict:
         return {"content": content, "metadata": object_metadata}
 
     except Exception:  # noqa: BLE001
-        CommonException.raise_exception(f"Error occurred while reading the object from S3.")
+        CommonException.log_and_raise_exception("Error occurred while reading the object from S3.")
 
 
 def get_messages_from_db(table_name: str, partition_key: str) -> list:
@@ -329,6 +331,8 @@ def get_messages_from_db(table_name: str, partition_key: str) -> list:
 
     Returns:
         List of items retrieved from the database that match the given partition key.
+
+    Raises: CommonException
     """
     try:
         logger.info(f"Getting messages from table '{table_name}' with partition key '{partition_key}'...")
@@ -343,7 +347,7 @@ def get_messages_from_db(table_name: str, partition_key: str) -> list:
         logger.debug(f"Response from DB -->\n{response}")
         return response['Items']
     except Exception:  # noqa: BLE001
-        CommonException.raise_exception(f"Error occurred while getting messages from table '{table_name}' with partition key '{partition_key}'.")
+        CommonException.log_and_raise_exception(f"Error occurred while getting messages from table '{table_name}' with partition key '{partition_key}'.")
 
 
 def put_messages_to_db(
@@ -360,6 +364,7 @@ def put_messages_to_db(
         messages: List of dictionaries representing the items to be inserted. Each
             dictionary must provide attributes matching the schema of the table.
 
+    Raises: CommonException
     """
     try:
         db = _db_resource()
@@ -378,7 +383,7 @@ def put_messages_to_db(
 
         client.transact_write_items(TransactItems=transact_items)
     except Exception:  # noqa: BLE001
-        CommonException.raise_exception(f"Error occurred while putting messages into a specified DynamoDB table '{table_name}'.")
+        CommonException.log_and_raise_exception(f"Error occurred while putting messages into a specified DynamoDB table '{table_name}'.")
 
 
 def delete_files_from_s3(bucket_name: str, path_to_files: str, file_names: list[str] | None=None) -> dict:
@@ -398,9 +403,7 @@ def delete_files_from_s3(bucket_name: str, path_to_files: str, file_names: list[
         file_names (List[str]): A list of file names to delete from the specified directory.
             If not specified or of zero length, delete all files. Non-existent files will be ignored.
 
-    Raises:
-        Exception: Any error that occurs during file deletion is logged, and the
-            exception is re-raised to indicate a failure in the operation.
+    Raises: CommonException
     """
     file_names = file_names or []
     name_check_not_needed = len(file_names) == 0
@@ -442,4 +445,4 @@ def delete_files_from_s3(bucket_name: str, path_to_files: str, file_names: list[
         return delete_response
 
     except Exception:  # noqa: BLE001
-        CommonException.raise_exception(f"An error occurred while trying to delete files from S3.")
+        CommonException.log_and_raise_exception("An error occurred while trying to delete files from S3.")

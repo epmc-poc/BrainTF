@@ -8,9 +8,9 @@ from openai.types.chat import (
 )
 
 from config import config
+from utilities.exceptions import CommonException
 from utilities.logger import logger
 from utilities.messages import SYSTEM_ROLE_MESSAGE
-from utilities.exceptions import CommonException
 
 
 def generate_response_ai(messages: list[ChatCompletionMessageParam], retries: int = 3) -> dict:
@@ -52,7 +52,7 @@ def generate_response_ai(messages: list[ChatCompletionMessageParam], retries: in
     )
 
     except Exception:  # noqa: BLE001
-        CommonException.raise_exception(f"An error occurred while generating AI response.")
+        CommonException.log_and_raise_exception("An error occurred while generating AI response.")
     attempt = 0
 
     while True:

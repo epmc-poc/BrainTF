@@ -71,6 +71,7 @@ def test_handle_comment_commands_webhook_bot_list_context(patched_environment, w
     monkeypatch.setattr("utilities.handlers.post_comment", _mock_post_comment)
     monkeypatch.setattr("utilities.handlers.add_award_to_note", _mock_add_award_to_note)
     monkeypatch.setattr("utilities.handlers.get_file_names_from_s3_directory", _mock_empty_file_names)
+    monkeypatch.setattr("utilities.handlers.logger.isEnabledFor", lambda _x: "str")
     handlers.handle_comment_commands(webhook_event_command_bot_list_github)
     assert 'Bot context found in the comment.' in caplog.text
     assert 'Processing list command...' in caplog.text
@@ -81,6 +82,7 @@ def test_handle_comment_commands_webhook_bot_list_context_no_files(patched_envir
                                                                    monkeypatch):
     from utilities import handlers
     monkeypatch.setattr("utilities.handlers.post_comment", lambda _x, _y: {})
+    monkeypatch.setattr("utilities.handlers.logger.isEnabledFor", lambda _x: "str")
 
     def mock_get_file_names_from_s3_directory(_bucket_name: str, _path_to_files: str) -> list[str]:
         return ['demo/broken/main.tf', 'demo/broken/validate.tf']

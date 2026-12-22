@@ -34,6 +34,6 @@ class CommonException(Exception):
     """Common exception."""
 
     @staticmethod
-    def raise_exception(message):
+    def log_and_raise_exception(message):
         logger.exception(message)
         raise CommonException(message)
