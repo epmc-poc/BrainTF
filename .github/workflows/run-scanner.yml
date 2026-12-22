@@ -25,7 +25,7 @@ on:
         required: true
         type: string
       source-sha:
-        description: "Commit SHA to report against (needs.setup.outputs.source_sha in the caller)"
+        description: "Commit SHA to report against (needs.setup.outputs.source-sha in the caller)"
         required: true
         type: string
       tflint-version:
@@ -99,13 +99,14 @@ jobs:
           SCANNER_COMMAND: ${{ inputs.scanner-command }}
           PRE_COMMAND: ${{ inputs.pre-command }}
           SOURCE_SHA: ${{ inputs.source-sha }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # Automatically defined variables managed by Terraform (terraform/main_module). Change them there, not in the VCS UI.
           AWS_S3_BUCKET: ${{ vars.ARTIFACTS_BUCKET }}
           VCS_API_ENDPOINT: ${{ github.api_url }}
           OIDC_ROLE_ARN: ${{ vars.OIDC_ROLE_ARN }}
           JOB_TOKEN: ${{ secrets.job-token }}
           VCS_PROVIDER: ${{ vars.VCS_PROVIDER }}
           AI_HANDLER_CREATE: ${{ vars.AI_HANDLER_CREATE }}
-          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           echo "Starting $TOOL_NAME analysis..."
 

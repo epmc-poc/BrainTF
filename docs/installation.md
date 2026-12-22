@@ -76,7 +76,7 @@ To create and configure GitHub Environments with protection rules, the user must
 1. Navigate to your GitHub repository.
 2. Go to **Settings** → **Environments**.
 3. Click **New environment**.
-4. Enter the name: `terraform-apply` (must match exactly the value specified in the pipeline YAML under `environment.name`).
+4. Enter the name: `terraform-apply` (it must match `deploy-environment` in the `terraform-apply` job of `pipeline.yml`).
 5. Click **Configure environment**.
 
 ### Step-by-step: Activate Manual Approval (Required Reviewers)
@@ -105,9 +105,10 @@ terraform-apply:
   needs:
     - setup
     - terraform-plan
-  if: ${{ !cancelled() && contains(vars.RUN_TERRAFORM_APPLY, 'true') && needs.terraform-plan.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-  environment:
-    name: terraform-apply
+  if: ${{ !cancelled() && vars.RUN_TERRAFORM_APPLY == 'true' && needs.terraform-plan.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+  with:
+    deploy-environment: terraform-apply
+    # ...other inputs omitted
 ```
 ### When the pipeline reaches this stage:
 
