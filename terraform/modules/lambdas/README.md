@@ -44,7 +44,7 @@
 | <a name="input_artifacts_path"></a> [artifacts\_path](#input\_artifacts\_path) | The path where the corrected Terraform files (artifacts) will be stored. | `string` | n/a | yes |
 | <a name="input_dynamodb_table_name"></a> [dynamodb\_table\_name](#input\_dynamodb\_table\_name) | The name for a dynamodb table | `string` | n/a | yes |
 | <a name="input_kms_key_arn"></a> [kms\_key\_arn](#input\_kms\_key\_arn) | The ARN of the KMS key used for encryption | `string` | n/a | yes |
-| <a name="input_lambda_builder_image"></a> [lambda\_builder\_image](#input\_lambda\_builder\_image) | Docker image used to build the Lambda layer | `string` | `"public.ecr.aws/sam/build-python3.11:latest-x86_64"` | no |
+| <a name="input_lambda_builder_image"></a> [lambda\_builder\_image](#input\_lambda\_builder\_image) | Docker image used to build the Lambda layer | `string` | `"public.ecr.aws/lambda/python:3.11.2026.12.18.06-x86_64@sha256:56176637d0efc723efd247e8ea854a700a2b1b51cd954b057ee34a8fb3cbca52"` | no |
 | <a name="input_lambda_exec_role_arn"></a> [lambda\_exec\_role\_arn](#input\_lambda\_exec\_role\_arn) | ARN of the role to execute the lambda function | `string` | `""` | no |
 | <a name="input_layer_name"></a> [layer\_name](#input\_layer\_name) | AWS Lambda layer name | `string` | n/a | yes |
 | <a name="input_llm_model"></a> [llm\_model](#input\_llm\_model) | The name or identifier of the LLM (Large Language Model) to be used | `string` | n/a | yes |
