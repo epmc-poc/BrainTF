@@ -193,3 +193,26 @@ def test_delete_files_from_s3_exception(patched_environment, s3_setup, caplog, m
     with pytest.raises(CommonException):
         delete_files_from_s3(TEST_BUCKET, TEST_PREFIX)
     assert "An error occurred while trying to delete files from S3." in caplog.text
+
+@pytest.mark.parametrize(
+    ("function_name", "message", "argvalues"),
+    [
+        ("upload_files_to_s3", "Exception while uploading files to bucket ''.", ["", "", {"": ""}]),
+        ("get_file_names_from_s3_directory", "Failed to get bucket '' file names.", ["", ""]),
+        ("get_all_files_from_s3_directory", "Failed to get all bucket '' files.", ["", ""]),
+        ("get_particular_files_from_s3_directory", "Failed to get particular bucket '' files.", ["", "", []]),
+        ("get_file_content_with_metadata_from_s3", "Error occurred while reading the object from S3.", ["", ""]),
+        ("get_messages_from_db", "Error occurred while getting messages from table '' with partition key ''.", ["", ""]),
+        ("put_messages_to_db", "Error occurred while putting messages into a specified DynamoDB table ''.", ["", []]),],
+)
+def test_exception(patched_environment, s3_setup, caplog, monkeypatch,
+                function_name,message,argvalues):
+    import importlib
+    module = importlib.import_module("utilities.aws")
+    func = getattr(module, function_name)
+
+    monkeypatch.setattr("utilities.aws._s3_client", throw_test_client_error)
+
+    with pytest.raises(CommonException):
+        func(*argvalues)
+    assert message in caplog.text

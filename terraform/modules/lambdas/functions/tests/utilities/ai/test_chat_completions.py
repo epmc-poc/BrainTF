@@ -6,6 +6,8 @@ import httpx2
 import pytest
 from openai.types.chat import ChatCompletionUserMessageParam
 
+from utilities.exceptions import CommonException
+
 
 class FakeOpenAIResponse:
     def __init__(self, data: dict[str, Any] | None = None):
@@ -39,6 +41,8 @@ def fake_openai_client(fake_create):
     return fake_openai
 
 
+def exception_openai_client(**kwargs):
+    raise CommonException("")
 def test_generate_response_ai_success(patched_environment, ssm_setup, monkeypatch):
     from utilities.ai.chat_completions import generate_response_ai
     from utilities.messages import SYSTEM_ROLE_MESSAGE
@@ -193,4 +197,19 @@ def test_generate_response_ai_raises_when_response_choices_missing(
     messages = [user_message("x")]
 
     with pytest.raises(ValueError, match="AI API response is missing choices."):
+        generate_response_ai(messages)
+
+def test_generate_response_ai_raises_when_client_creating(
+        patched_environment,
+        ssm_setup,
+        monkeypatch,
+):
+    from utilities.ai.chat_completions import generate_response_ai
+    monkeypatch.setattr(
+        "utilities.ai.chat_completions.OpenAI",exception_openai_client,
+    )
+
+    messages = [user_message("x")]
+
+    with pytest.raises(CommonException, match="An error occurred while generating AI response."):
         generate_response_ai(messages)

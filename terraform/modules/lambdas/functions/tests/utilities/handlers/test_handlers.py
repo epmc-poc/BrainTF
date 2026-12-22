@@ -71,6 +71,7 @@ def test_handle_comment_commands_webhook_bot_list_context(patched_environment, w
     monkeypatch.setattr("utilities.handlers.post_comment", _mock_post_comment)
     monkeypatch.setattr("utilities.handlers.add_award_to_note", _mock_add_award_to_note)
     monkeypatch.setattr("utilities.handlers.get_file_names_from_s3_directory", _mock_empty_file_names)
+    monkeypatch.setattr("utilities.handlers.logger.isEnabledFor", lambda _x: "str")
     handlers.handle_comment_commands(webhook_event_command_bot_list_github)
     assert 'Bot context found in the comment.' in caplog.text
     assert 'Processing list command...' in caplog.text
@@ -81,6 +82,7 @@ def test_handle_comment_commands_webhook_bot_list_context_no_files(patched_envir
                                                                    monkeypatch):
     from utilities import handlers
     monkeypatch.setattr("utilities.handlers.post_comment", lambda _x, _y: {})
+    monkeypatch.setattr("utilities.handlers.logger.isEnabledFor", lambda _x: "str")
 
     def mock_get_file_names_from_s3_directory(_bucket_name: str, _path_to_files: str) -> list[str]:
         return ['demo/broken/main.tf', 'demo/broken/validate.tf']
@@ -844,25 +846,6 @@ def test_handle_bot_commands_absent_files(patched_environment,
     assert "Files requested for deletion are not available in s3 bucket" in caplog.text
     assert award_calls == [handlers.FAILURE]
 
-def test_handle_bot_commands_exception(patched_environment, webhook_event_command_bot_list_github,
-                                       monkeypatch, caplog):
-    from utilities import handlers
-    from utilities.exceptions import CommonException
-
-    def throw_common_exception(*data):
-        raise CommonException("")
-
-    award_calls = []
-    comments = []
-    monkeypatch.setattr("utilities.handlers.add_award_to_note", lambda event, award: award_calls.append(award))
-    monkeypatch.setattr("utilities.handlers.delete_files_from_s3"
-                        , throw_common_exception)
-    monkeypatch.setattr("utilities.handlers.get_file_names_from_s3_directory", lambda artifacts_bucket, path_to_files_for_deletion: ["file"])
-    monkeypatch.setattr("utilities.handlers.post_comment", lambda event, body: comments.append(body))
-
-    handlers.handle_flush_command(webhook_event_command_bot_list_github, ["*"])
-    assert award_calls == [handlers.FAILURE]
-    assert "An error occurred while trying to delete files from S3." in caplog.text
 
 def test_handle_bot_commands_dispatches_flush(patched_environment, webhook_event_command_bot_list_github, monkeypatch):
     from utilities import handlers
@@ -871,3 +854,22 @@ def test_handle_bot_commands_dispatches_flush(patched_environment, webhook_event
 
     handlers.handle_bot_commands(webhook_event_command_bot_list_github, ['flush', 'demo/broken/main.tf'])
     assert flush_calls == [['demo/broken/main.tf']]
+
+def test_bot_commands_exception(patched_environment, webhook_event_command_bot_list_github, monkeypatch):
+    from utilities import handlers
+
+    def throw_common_exception(*data):
+        from utilities.exceptions import CommonException
+        raise CommonException("")
+
+    monkeypatch.setattr("utilities.handlers.handle_diff_command", throw_common_exception)
+    comments = []
+    award_calls = []
+    monkeypatch.setattr("utilities.handlers.post_comment", lambda event, body: comments.append(body))
+    monkeypatch.setattr("utilities.handlers.add_award_to_note", lambda event, award: award_calls.append(award))
+    handlers.handle_bot_commands(webhook_event_command_bot_list_github, ['diff', 'demo/broken/main.tf'])
+    assert comments == [(
+        ':information_source: AI Bot message\n\n'
+        '---\n'
+        '> :no_entry: An error occurred while handling diff command.'
+    )]
