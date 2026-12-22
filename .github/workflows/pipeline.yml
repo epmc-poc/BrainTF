@@ -23,13 +23,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  WORK_DIRS: "demo/broken"      # Working directories for all stages
+  WORK_DIRS:         "demo/broken" # Working directories for all stages
   # Utility versions
-  TFLINT_VERSION: "v0.60.0"     # TFLint version to install
-  TERRAFORM_VERSION: "1.14.8"   # Terraform version to install
-  CHECKOV_VERSION: "3.2.524"    # Checkov version to install
-  TFSEC_VERSION: "v1.28.14"     # TFSec version to install
-  TRIVY_VERSION: "0.70.0"       # Trivy version to install
+  TFLINT_VERSION:    "v0.60.0"     # TFLint version to install
+  TERRAFORM_VERSION: "1.14.8"      # Terraform version to install
+  CHECKOV_VERSION:   "3.2.524"     # Checkov version to install
+  TFSEC_VERSION:     "v1.28.14"    # TFSec version to install
+  TRIVY_VERSION:     "0.70.0"      # Trivy version to install
 
 jobs:
   validate-work-dirs:
