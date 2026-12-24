@@ -9,7 +9,7 @@ on:
 
 env:
   TERRAFORM_DOCS_VERSION: v0.24.0
-  TFLINT_VERSION: v0.60.0
+  TFLINT_VERSION: v0.62.0
 
 jobs:
   collectInputs:

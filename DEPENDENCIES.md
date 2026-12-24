@@ -2,27 +2,22 @@
 
 This document lists all external dependencies used in the project, their locations, current versions, and where to check for updates.
 
-> Last updated: 2026-11-27 (EPMCACMAWS-560)
+> Last updated: 2026-12-24 (EPMCACMAWS-534)
 
 ## CI/CD Pipeline Tools
 
-| Tool | File | Variable/Pattern | Current Version | Check Latest |
-|------|------|-----------------|-----------------|--------------|
-| Terraform | `.github/workflows/pipeline.yml` | `TERRAFORM_VERSION` | 1.14.8 | https://releases.hashicorp.com/terraform/ |
-| TFLint | `.github/workflows/pipeline.yml` | `TFLINT_VERSION` | v0.62.0 | https://github.com/terraform-linters/tflint/releases |
-| Checkov | `.github/workflows/pipeline.yml` | `CHECKOV_VERSION` | 3.2.524 | https://github.com/bridgecrewio/checkov/releases |
-| TFSec | `.github/workflows/pipeline.yml` | `TFSEC_VERSION` | v1.28.14 | https://github.com/aquasecurity/tfsec/releases |
-| Trivy | `.github/workflows/pipeline.yml` | `TRIVY_VERSION` | 0.70.0 | https://github.com/aquasecurity/trivy/releases |
+This table is the source of truth for CI tool versions. A version can be defined in more than one file: when you change it, update every file listed for that tool and this table in the same pull request.
 
-## GitLab CI (legacy, same tools)
+| Tool | Current Version | Defined In | Variable | Check Latest |
+|------|-----------------|------------|----------|--------------|
+| Terraform | 1.14.8 | `.github/workflows/pipeline.yml`, `.gitlab-ci.yml` | `TERRAFORM_VERSION` | https://releases.hashicorp.com/terraform/ |
+| TFLint | v0.62.0 | `.github/workflows/pipeline.yml`, `.github/workflows/pre-commit.yml`, `.gitlab-ci.yml` | `TFLINT_VERSION` | https://github.com/terraform-linters/tflint/releases |
+| Checkov | 3.2.524 | `.github/workflows/pipeline.yml`, `.gitlab-ci.yml` | `CHECKOV_VERSION` | https://github.com/bridgecrewio/checkov/releases |
+| TFSec | v1.28.14 | `.github/workflows/pipeline.yml`, `.gitlab-ci.yml` | `TFSEC_VERSION` | https://github.com/aquasecurity/tfsec/releases |
+| Trivy | 0.70.0 | `.github/workflows/pipeline.yml`, `.gitlab-ci.yml` | `TRIVY_VERSION` | https://github.com/aquasecurity/trivy/releases |
+| terraform-docs | v0.24.0 | `.github/workflows/pre-commit.yml` | `TERRAFORM_DOCS_VERSION` | https://github.com/terraform-docs/terraform-docs/releases |
 
-| Tool | File | Variable/Pattern | Current Version | Check Latest |
-|------|------|-----------------|-----------------|--------------|
-| Terraform | `.gitlab-ci.yml` | `TERRAFORM_VERSION` | 1.5.6 | https://releases.hashicorp.com/terraform/ |
-| TFLint | `.gitlab-ci.yml` | `TFLINT_VERSION` | v0.56.0 | https://github.com/terraform-linters/tflint/releases |
-| Checkov | `.gitlab-ci.yml` | `CHECKOV_VERSION` | 3.2.432 | https://github.com/bridgecrewio/checkov/releases |
-| TFSec | `.gitlab-ci.yml` | `TFSEC_VERSION` | v1.28.12 | https://github.com/aquasecurity/tfsec/releases |
-| Trivy | `.gitlab-ci.yml` | `TRIVY_VERSION` | 0.69.3 | https://github.com/aquasecurity/trivy/releases |
+> **Note:** `.github/workflows/pre-commit.yml` does not pin Terraform: it runs the minimum and maximum versions allowed by the modules' `required_version` (found by `clowdhaus/terraform-min-max`).
 
 ## TFLint Plugins
 
@@ -30,6 +25,8 @@ This document lists all external dependencies used in the project, their locatio
 |--------|------|-----------------|--------------|
 | tflint-ruleset-aws | `.tflint.hcl` | 0.47.0 | https://github.com/terraform-linters/tflint-ruleset-aws/releases |
 | tflint-ruleset-terraform | `.tflint.hcl` | 0.14.1 | https://github.com/terraform-linters/tflint-ruleset-terraform/releases |
+
+> **Note:** These plugin versions are tested with TFLint v0.62.0. After changing the TFLint version or a plugin version, check that `tflint --init` still installs the plugins and the TFLint jobs run.
 
 ## Pre-commit Hooks
 
@@ -39,15 +36,14 @@ This document lists all external dependencies used in the project, their locatio
 | pre-commit-hooks | `.pre-commit-config.yaml` | v6.0.0 | https://github.com/pre-commit/pre-commit-hooks/releases |
 | gitleaks | `.pre-commit-config.yaml` | v8.30.1 | https://github.com/gitleaks/gitleaks/releases |
 
-## Custom Action Tools
+## Pre-commit Workflow Tools
 
-| Tool | File | Pattern | Current Version | Check Latest |
-|------|------|---------|-----------------|--------------|
-| Trivy | `.github/actions/pre-commit/action.yml` | download URL | 0.70.0 | https://github.com/aquasecurity/trivy/releases |
-| terraform-docs | `.github/actions/pre-commit/action.yml` | download URL | v0.22.0 | https://github.com/terraform-docs/terraform-docs/releases |
-| ripgrep | `.github/actions/pre-commit/action.yml` | download URL | 15.1.0 | https://github.com/BurntSushi/ripgrep/releases |
-| hcledit | `.github/actions/pre-commit/action.yml` | download URL | 0.2.17 | https://github.com/minamijoyo/hcledit/releases |
-| tfsec | `.github/actions/pre-commit/action.yml` | download URL | v1.28.14 | https://github.com/aquasecurity/tfsec/releases |
+`.github/workflows/pre-commit.yml` runs `clowdhaus/terraform-composite-actions/pre-commit@v1.14.0`. The action installs TFLint and terraform-docs with the versions from the CI/CD Pipeline Tools table, and also these tools with its own versions:
+
+| Tool | Version Source | Current Version | Check Latest |
+|------|----------------|-----------------|--------------|
+| hcledit | action default (`install-hcledit: true` in `pre-commit.yml`, can be set with the `hcledit-version` input) | 0.2.17 | https://github.com/minamijoyo/hcledit/releases |
+| ripgrep | hardcoded in the action (changes only with a new action version) | 15.0.0 | https://github.com/BurntSushi/ripgrep/releases |
 
 ## Semantic Release (npm)
 
