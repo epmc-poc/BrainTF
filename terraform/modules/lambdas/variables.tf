@@ -111,7 +111,7 @@ variable "python_runtime" {
 variable "lambda_builder_image" {
   description = "Docker image used to build the Lambda layer"
   type        = string
-  default     = "public.ecr.aws/lambda/python:3.11.2026.12.18.06-x86_64@sha256:56176637d0efc723efd247e8ea854a700a2b1b51cd954b057ee34a8fb3cbca52"
+  default     = "public.ecr.aws/lambda/python:3.11-x86_64"
 }
 
 variable "ai_temperature" {
