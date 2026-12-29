@@ -26,10 +26,11 @@ resource "terraform_data" "lambda_layer" {
   provisioner "local-exec" {
     command = <<-EOT
       docker run --rm \
+        --entrypoint /bin/sh \
         -v ${abspath(local.layer_path)}:${local.container_layer_path} \
         -w ${local.container_layer_path} \
         ${var.lambda_builder_image} \
-        /bin/sh -c "pip install --no-cache-dir -q -r requirements.txt -t /tmp/python/lib/${var.python_runtime}/site-packages/ && python -m zipfile -c layer.zip /tmp/python"
+        -c "pip install --no-cache-dir -q -r requirements.txt -t /tmp/python/lib/${var.python_runtime}/site-packages/ && python -m zipfile -c layer.zip /tmp/python"
     EOT
   }
 }
