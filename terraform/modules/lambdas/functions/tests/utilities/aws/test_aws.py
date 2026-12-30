@@ -1,11 +1,16 @@
 import boto3
+import pytest
 
 from tests.data.file_samples import MAIN_TF_FILE
+from utilities.exceptions import CommonException
 
 TEST_BUCKET = "test-bucket"
 TEST_PREFIX = ""
 AWS_REGION = "eu-central-1"
 VALIDATE_TF_CONTENT = 'variable "aws_region" { default = "eu-central-1" }\n'
+
+def throw_test_client_error(*data):
+    raise CommonException("")
 
 def _s3_list_response(contents, is_truncated=False, token=None):
     response = {
@@ -156,3 +161,58 @@ def test_get_all_files_from_s3_directory_zero_size_object(s3_setup, monkeypatch)
 
     assert result == []
     assert call_counter["count"] == 1
+
+def test_delete_all_files_from_s3(patched_environment, s3_setup, caplog):
+    from utilities.aws import delete_files_from_s3, get_file_names_from_s3_directory
+    delete_files_from_s3(TEST_BUCKET, TEST_PREFIX)
+    result = get_file_names_from_s3_directory(TEST_BUCKET, TEST_PREFIX)
+    assert result == []
+    assert 'Deleted 2 file(s) successfully.' in caplog.text
+
+def test_delete_particular_files_from_s3(patched_environment, s3_setup, caplog):
+    from utilities.aws import delete_files_from_s3, get_file_names_from_s3_directory
+    delete_files_from_s3(TEST_BUCKET, TEST_PREFIX, ["main.tf"])
+    result = get_file_names_from_s3_directory(TEST_BUCKET, TEST_PREFIX)
+    assert result == ["validate.tf"]
+    assert 'Deleted 1 file(s) successfully.' in caplog.text
+
+def test_delete_absent_files_from_s3(patched_environment, s3_setup, caplog):
+    from utilities.aws import delete_files_from_s3, get_file_names_from_s3_directory
+    delete_response = delete_files_from_s3(TEST_BUCKET, TEST_PREFIX, ["file.tf"])
+    result = get_file_names_from_s3_directory(TEST_BUCKET, TEST_PREFIX)
+    assert result == ["main.tf", "validate.tf"]
+    assert delete_response == {"Deleted": []}
+    assert "No files found under prefix '' to delete." in caplog.text
+
+def test_delete_files_from_s3_exception(patched_environment, s3_setup, caplog, monkeypatch):
+    from utilities.aws import delete_files_from_s3
+
+    monkeypatch.setattr("utilities.aws._s3_client", throw_test_client_error)
+    monkeypatch.setattr("utilities.aws.ClientError", CommonException)
+
+    with pytest.raises(CommonException):
+        delete_files_from_s3(TEST_BUCKET, TEST_PREFIX)
+    assert "An error occurred while trying to delete files from S3." in caplog.text
+
+@pytest.mark.parametrize(
+    ("function_name", "message", "argvalues"),
+    [
+        ("upload_files_to_s3", "Exception while uploading files to bucket ''.", ["", "", {"": ""}]),
+        ("get_file_names_from_s3_directory", "Failed to get bucket '' file names.", ["", ""]),
+        ("get_all_files_from_s3_directory", "Failed to get all bucket '' files.", ["", ""]),
+        ("get_particular_files_from_s3_directory", "Failed to get particular bucket '' files.", ["", "", []]),
+        ("get_file_content_with_metadata_from_s3", "Error occurred while reading the object from S3.", ["", ""]),
+        ("get_messages_from_db", "Error occurred while getting messages from table '' with partition key ''.", ["", ""]),
+        ("put_messages_to_db", "Error occurred while putting messages into a specified DynamoDB table ''.", ["", []]),],
+)
+def test_exception(patched_environment, s3_setup, caplog, monkeypatch,
+                function_name,message,argvalues):
+    import importlib
+    module = importlib.import_module("utilities.aws")
+    func = getattr(module, function_name)
+
+    monkeypatch.setattr("utilities.aws._s3_client", throw_test_client_error)
+
+    with pytest.raises(CommonException):
+        func(*argvalues)
+    assert message in caplog.text

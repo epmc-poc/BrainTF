@@ -1,3 +1,6 @@
+from utilities.logger import logger
+
+
 class InvalidTokenException(Exception):
     """Exception raised when the provided token is invalid."""
 
@@ -30,5 +33,7 @@ class HTTPException(Exception):
 class CommonException(Exception):
     """Common exception."""
 
-    def __init__(self, message: str):
-        super().__init__(message)
+    @staticmethod
+    def log_and_raise_exception(message):
+        logger.exception(message)
+        raise CommonException(message)
