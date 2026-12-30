@@ -474,3 +474,30 @@ def tfsec_untrusted_first_source(log_file_text_tfsec, tfsec_dynamodb_guide_url):
         f'https://example.com/first {tfsec_dynamodb_guide_url}',
         1
     )
+
+class ClientException(Exception):
+
+    def __init__(self, message):
+        self.response = {"Error":{"Code": message}}
+
+    def raise_exception(self):
+        raise self
+
+@pytest.fixture
+def exception():
+    return ClientException
+
+class Value:
+
+    def __init__(self, value):
+        self.value = value
+
+@pytest.fixture
+def test_messages(monkeypatch):
+    monkeypatch.setattr("utilities.ai.context.get_messages_from_db", lambda table_name, commit_short_sha: [{"sk": 0,
+                                                                                                            "zipped_content": Value(b""),
+                                                                                                            "role": ""}])
+    monkeypatch.setattr("utilities.ai.context.put_messages_to_db", lambda table_name, messages_to_db: 0)
+    monkeypatch.setattr("utilities.ai.context.ClientError", ClientException)
+    monkeypatch.setattr("utilities.ai.context.time.sleep", lambda time: 0)
+    return monkeypatch
