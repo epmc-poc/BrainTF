@@ -192,7 +192,7 @@ def test_process_utilities_error_blocks_not_paths_to_files(patched_environment, 
     assert errors=="error paths"
     assert paths_to_files==[working_directory]
 
-def test_process_utilities_error_blocks_tool_name_lower_(patched_environment, test_utilities_error_blocks_working_directory_errors):
+def test_process_utilities_error_blocks_tool_name_lower(patched_environment, test_utilities_error_blocks_working_directory_errors):
     from utilities.ai.prompt import process_utilities_error_blocks
     errors, paths_to_files=process_utilities_error_blocks("", "", "")
     assert errors==""
