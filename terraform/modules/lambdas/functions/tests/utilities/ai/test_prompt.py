@@ -1,4 +1,5 @@
 from tests.data.file_samples import DEMO_BROKEN_MAIN_TF_FILE
+import pytest
 
 
 def test_make_prompt_block_with_errors_and_files_tflint(
@@ -12,6 +13,8 @@ def test_make_prompt_block_with_errors_and_files_tflint(
         "utilities.ai.prompt.get_all_tf_files_from_paths_list",
         lambda current_event, paths_to_files: [("demo/broken/main.tf", DEMO_BROKEN_MAIN_TF_FILE)]
     )
+    patched_environment.setattr("utilities.ai.prompt.extract_tflint_guides",
+                        lambda event:"")
     prompt = make_prompt_block_with_errors_and_files(event, log_file_text_tflint)
 
     assert "terraform_required_version" in prompt
@@ -178,3 +181,18 @@ def test_make_prompt_block_with_tfsec_guide_when_rag_enabled(
 
     assert "Guide: https://aquasecurity.github.io/tfsec/v1.28.12/checks/aws/s3/block-public-acls/" in prompt
     assert "https://aquasecurity.github.io/tfsec/v1.28.12/checks/aws/s3/block-public-acls/" in retrieved_errors[1]
+
+@pytest.mark.parametrize("tool_name_lower", ["tflint","trivy","terraform"])
+def test_process_utilities_error_blocks_not_paths_to_files(patched_environment, test_utilities_error_blocks_working_directory_errors, tool_name_lower):
+    from utilities.ai.prompt import process_utilities_error_blocks
+    working_directory="working_directory"
+    errors="error paths"
+    errors, paths_to_files=process_utilities_error_blocks(working_directory, errors, tool_name_lower)
+    assert errors=="error paths"
+    assert paths_to_files==[working_directory]
+
+def test_process_utilities_error_blocks_tool_name_lower_(patched_environment, test_utilities_error_blocks_working_directory_errors):
+    from utilities.ai.prompt import process_utilities_error_blocks
+    errors, paths_to_files=process_utilities_error_blocks("", "", "")
+    assert errors==""
+    assert paths_to_files==[]

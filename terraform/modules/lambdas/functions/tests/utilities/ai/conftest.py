@@ -501,3 +501,11 @@ def test_messages(monkeypatch):
     monkeypatch.setattr("utilities.ai.context.ClientError", ClientException)
     monkeypatch.setattr("utilities.ai.context.time.sleep", lambda time: 0)
     return monkeypatch
+
+@pytest.fixture
+def test_utilities_error_blocks_working_directory_errors(monkeypatch):
+    monkeypatch.setattr("utilities.ai.prompt.get_paths_from_errors_tflint", lambda errors: [])
+    monkeypatch.setattr("utilities.ai.prompt.clean_text_for_trivy", lambda errors: "text_for_trivy")
+    monkeypatch.setattr("utilities.ai.prompt.replace_relative_paths_to_absolute_in_errors_trivy", lambda working_directory, errors: "error paths")
+    monkeypatch.setattr("utilities.ai.prompt.get_paths_from_errors_trivy", lambda errors: [])
+    monkeypatch.setattr("utilities.ai.prompt.replace_relative_paths_to_absolute_in_errors_terraform", lambda working_directory, errors: "error paths")
