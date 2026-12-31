@@ -1,5 +1,6 @@
-from tests.data.file_samples import DEMO_BROKEN_MAIN_TF_FILE
 import pytest
+
+from tests.data.file_samples import DEMO_BROKEN_MAIN_TF_FILE
 
 
 def test_make_prompt_block_with_errors_and_files_tflint(
