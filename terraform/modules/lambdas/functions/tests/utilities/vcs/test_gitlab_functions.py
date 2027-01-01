@@ -3,6 +3,13 @@ import base64
 import gitlab
 import pytest
 
+EVENT ={
+        "metadata": {
+            "repo_id_or_name": "group/project",
+            "source_branch": "feature-branch",
+            "merge_or_pull_req_id": 456
+        }
+    }
 
 class MockNote:
     def __init__(self, data):
@@ -702,3 +709,24 @@ def test_get_all_tf_files_from_paths_list_gitlab_no_tf_files(patched_config_gitl
 
     assert result == []
     assert project.files.get_called == 0
+
+def test_get_files_content_from_repo_gitlab(patched_config_gitlab, mock_gitlab):
+    from utilities.vcs.gitlab_functions import (
+        _get_gitlab_client,
+        get_files_content_from_repo_gitlab,
+    )
+    _get_gitlab_client.cache_clear()
+    project = mock_gitlab.instance.projects.project
+    project.files.content_by_path["file"]=base64.b64encode(b"content").decode("utf-8")
+    files_content=get_files_content_from_repo_gitlab(EVENT, ["file"])
+    assert files_content== {"file":"content"}
+
+def test_get_files_content_from_repo_gitlab_exception(patched_config_gitlab, mock_gitlab):
+    from utilities.vcs.gitlab_functions import (
+        _get_gitlab_client,
+        get_files_content_from_repo_gitlab,
+    )
+    _get_gitlab_client.cache_clear()
+    mock_gitlab.instance.projects.project.files.side_effect_get=gitlab.GitlabGetError()
+    files_content=get_files_content_from_repo_gitlab(EVENT, ["file"])
+    assert files_content== {"file":None}
